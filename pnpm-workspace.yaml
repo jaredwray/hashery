@@ -16,3 +16,8 @@ allowBuilds:
   # wrangler pulls sharp and workerd, and both run install scripts.
   sharp: true
   workerd: true
+
+# miniflare pins ws 8.21.0. No parent release allows ws 8.23.0.
+# This override forces the fixed release for GHSA-37g9-w4hg-h9qr.
+overrides:
+  "miniflare>ws": "8.23.0"
