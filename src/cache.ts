@@ -67,9 +67,17 @@ export class Cache {
 
 	/**
 	 * Sets the maximum number of items the cache can hold.
+	 * If the cache holds more items than the new value, the oldest items are removed.
 	 */
 	public set maxSize(value: number) {
 		this._maxSize = value;
+
+		const excess = this._keys.length - value;
+		if (excess > 0) {
+			for (const key of this._keys.splice(0, excess)) {
+				this._store.delete(key);
+			}
+		}
 	}
 
 	/**
