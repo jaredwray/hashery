@@ -58,6 +58,21 @@ describe("Cache", () => {
 			cache.maxSize = 50;
 			expect(cache.maxSize).toBe(50);
 		});
+
+		test("should evict the oldest entries when maxSize is lowered", () => {
+			const cache = new Cache({ enabled: true, maxSize: 5 });
+			for (const key of ["a", "b", "c", "d", "e"]) {
+				cache.set(key, `${key}-value`);
+			}
+
+			cache.maxSize = 2;
+			expect(cache.size).toBe(2);
+			expect([...cache.store.keys()]).toEqual(["d", "e"]);
+
+			cache.set("f", "f-value");
+			expect(cache.size).toBe(2);
+			expect([...cache.store.keys()]).toEqual(["e", "f"]);
+		});
 	});
 
 	describe("store property", () => {
