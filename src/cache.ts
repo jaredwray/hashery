@@ -32,7 +32,6 @@ export class Cache {
 	private _enabled = true;
 	private _maxSize = 4000;
 	private _store = new Map<string, string>();
-	private _keys: string[] = [];
 
 	constructor(options?: CacheOptions) {
 		if (options?.enabled !== undefined) {
@@ -40,7 +39,7 @@ export class Cache {
 		}
 
 		if (options?.maxSize !== undefined) {
-			this._maxSize = options.maxSize;
+			this._maxSize = this.normalizeMaxSize(options.maxSize);
 		}
 	}
 
@@ -67,17 +66,12 @@ export class Cache {
 
 	/**
 	 * Sets the maximum number of items the cache can hold.
-	 * If the cache holds more items than the new value, the oldest items are removed.
+	 * This setter uses the integer part of positive values and sets negative or NaN values to 0.
+	 * If the cache holds more items than the new value, this setter removes the oldest items.
 	 */
 	public set maxSize(value: number) {
-		this._maxSize = value;
-
-		const excess = this._keys.length - value;
-		if (excess > 0) {
-			for (const key of this._keys.splice(0, excess)) {
-				this._store.delete(key);
-			}
-		}
+		this._maxSize = this.normalizeMaxSize(value);
+		this.evictToSize(this._maxSize);
 	}
 
 	/**
@@ -111,7 +105,7 @@ export class Cache {
 	 * @param value - The value to cache
 	 */
 	public set(key: string, value: string): void {
-		if (!this._enabled) {
+		if (!this._enabled || this._maxSize <= 0) {
 			return;
 		}
 
@@ -121,17 +115,10 @@ export class Cache {
 			return;
 		}
 
-		// If at capacity, remove oldest (FIFO)
-		if (this._store.size >= this._maxSize) {
-			const oldestKey = this._keys.shift();
-			/* v8 ignore next -- @preserve */
-			if (oldestKey) {
-				this._store.delete(oldestKey);
-			}
-		}
+		// Remove the oldest items until the cache has space for the new item.
+		this.evictToSize(this._maxSize - 1);
 
 		// Add new entry
-		this._keys.push(key);
 		this._store.set(key, value);
 	}
 
@@ -149,6 +136,31 @@ export class Cache {
 	 */
 	public clear(): void {
 		this._store.clear();
-		this._keys = [];
+	}
+
+	private normalizeMaxSize(value: number): number {
+		if (Number.isNaN(value) || value <= 0) {
+			return 0;
+		}
+
+		return Math.floor(value);
+	}
+
+	private evictToSize(limit: number): void {
+		if (this._store.size <= limit) {
+			return;
+		}
+
+		if (limit === 0) {
+			this._store.clear();
+			return;
+		}
+
+		for (const key of this._store.keys()) {
+			this._store.delete(key);
+			if (this._store.size <= limit) {
+				break;
+			}
+		}
 	}
 }
