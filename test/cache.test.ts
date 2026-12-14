@@ -58,6 +58,83 @@ describe("Cache", () => {
 			cache.maxSize = 50;
 			expect(cache.maxSize).toBe(50);
 		});
+
+		test("should evict the oldest entries when maxSize is lowered", () => {
+			const cache = new Cache({ enabled: true, maxSize: 5 });
+			for (const key of ["a", "b", "c", "d", "e"]) {
+				cache.set(key, `${key}-value`);
+			}
+
+			cache.maxSize = 2;
+			expect(cache.size).toBe(2);
+			expect([...cache.store.keys()]).toEqual(["d", "e"]);
+
+			cache.set("f", "f-value");
+			expect(cache.size).toBe(2);
+			expect([...cache.store.keys()]).toEqual(["e", "f"]);
+		});
+
+		test("should keep existing entries when maxSize increases or matches size", () => {
+			const cache = new Cache({ enabled: true, maxSize: 3 });
+			for (const key of ["a", "b", "c"]) {
+				cache.set(key, `${key}-value`);
+			}
+
+			cache.maxSize = 3;
+			expect(cache.size).toBe(3);
+			expect([...cache.store.keys()]).toEqual(["a", "b", "c"]);
+
+			cache.maxSize = 5;
+			expect(cache.size).toBe(3);
+			expect([...cache.store.keys()]).toEqual(["a", "b", "c"]);
+		});
+
+		test("should clear entries and ignore writes when maxSize is 0, negative, or NaN", () => {
+			for (const invalidSize of [0, -5, Number.NaN]) {
+				const cache = new Cache({ enabled: true, maxSize: 3 });
+				cache.set("a", "a-value");
+				cache.set("b", "b-value");
+
+				cache.maxSize = invalidSize;
+				expect(cache.maxSize).toBe(0);
+				expect(cache.size).toBe(0);
+
+				cache.set("c", "c-value");
+				expect(cache.size).toBe(0);
+				expect(cache.has("c")).toBe(false);
+
+				const constructed = new Cache({ enabled: true, maxSize: invalidSize });
+				expect(constructed.maxSize).toBe(0);
+				constructed.set("a", "a-value");
+				expect(constructed.size).toBe(0);
+			}
+		});
+
+		test("should floor fractional maxSize values when storing and trimming", () => {
+			const constructed = new Cache({ enabled: true, maxSize: 2.9 });
+			expect(constructed.maxSize).toBe(2);
+
+			const cache = new Cache({ enabled: true, maxSize: 5 });
+			for (const key of ["a", "b", "c", "d", "e"]) {
+				cache.set(key, `${key}-value`);
+			}
+
+			cache.maxSize = 2.5;
+			expect(cache.maxSize).toBe(2);
+			expect(cache.size).toBe(2);
+			expect([...cache.store.keys()]).toEqual(["d", "e"]);
+		});
+
+		test("should trim entries added directly to store when maxSize is lowered", () => {
+			const cache = new Cache({ enabled: true, maxSize: 4 });
+			cache.set("a", "a-value");
+			cache.store.set("b", "b-value");
+			cache.store.set("c", "c-value");
+
+			cache.maxSize = 1;
+			expect(cache.size).toBe(1);
+			expect([...cache.store.keys()]).toEqual(["c"]);
+		});
 	});
 
 	describe("store property", () => {
@@ -231,6 +308,17 @@ describe("Cache", () => {
 
 			expect(cache.get("")).toBe("empty-key");
 			expect(cache.get("empty-value")).toBe("");
+		});
+
+		test("should evict an empty string key when the cache reaches capacity", () => {
+			const cache = new Cache({ enabled: true, maxSize: 2 });
+			cache.set("", "empty-key");
+			cache.set("a", "a-value");
+			cache.set("b", "b-value");
+
+			expect(cache.size).toBe(2);
+			expect(cache.has("")).toBe(false);
+			expect([...cache.store.keys()]).toEqual(["a", "b"]);
 		});
 
 		test("should handle long keys and values", () => {
