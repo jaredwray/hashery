@@ -1509,7 +1509,15 @@ if (hook) {
 For the full list of `hookified` v2 changes, see the [hookified docs](https://hookified.org).
 
 # Code of Conduct and Contributing
-Please use our [Code of Conduct](CODE_OF_CONDUCT.md) and [Contributing](CONTRIBUTING.md) guidelines for development and testing. We appreciate your contributions!
+
+[Open an issue](https://github.com/jaredwray/hashery/issues/new/choose) to report a bug, request a feature, or suggest a documentation change.
+For bugs, include the package version, a small example, and the expected and actual results.
+
+Only maintainers and trusted collaborators can open pull requests.
+[Read why Jared changed how he accepts open source contributions](https://jaredwray.com/blog/open-source-contributions).
+
+See the [contribution guide](https://github.com/jaredwray/hashery/blob/main/CONTRIBUTING.md) and [Code of Conduct](https://github.com/jaredwray/hashery/blob/main/CODE_OF_CONDUCT.md).
+To report a vulnerability in private, follow the [security policy](https://github.com/jaredwray/hashery/blob/main/SECURITY.md).
 
 # License and Copyright
 
