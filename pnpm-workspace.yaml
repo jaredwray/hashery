@@ -11,6 +11,11 @@ strictDepBuilds: true
 dangerouslyAllowAllBuilds: false
 trustPolicy: no-downgrade
 
+# style-to-object@2.0.2 pins inline-style-parser@0.2.9.
+# GHSA-wpgp-r9j3-rqqg needs 0.2.11. Parent ranges do not allow that version.
+overrides:
+  inline-style-parser: 0.2.11
+
 allowBuilds:
   esbuild: true
   # wrangler pulls sharp and workerd, and both run install scripts.
