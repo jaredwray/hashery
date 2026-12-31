@@ -13,8 +13,12 @@ trustPolicy: no-downgrade
 
 # style-to-object@2.0.2 pins inline-style-parser@0.2.9.
 # GHSA-wpgp-r9j3-rqqg needs 0.2.11. Parent ranges do not allow that version.
+# miniflare@5.20261201.0-beta pins ws@8.23.1.
+# GHSA-8862-65x6-997w, GHSA-25qv-j4h4-x525, GHSA-w7p6-25gg-jppr, and
+# GHSA-rx28-c24h-x234 need 8.23.4. Parent ranges do not allow that version.
 overrides:
   inline-style-parser: 0.2.11
+  miniflare>ws: 8.23.4
 
 allowBuilds:
   esbuild: true
